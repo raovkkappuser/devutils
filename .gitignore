@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.Python
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Secrets / config
+.env
+.env.*
+!.env.example
+*/config/config.yml
+!*/config/config.example.yml
+!*/config/config.docker.yml
+
+# Tool working directories
+*/input/*
+*/output/*
+!*/input/.gitkeep
+!*/output/.gitkeep
+
+# Logs
+logs/*.log
+!logs/.gitkeep
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Type checking
+.mypy_cache/
+
+# IDEs
+.idea/
+.vscode/
+*.suo
+
+# OS
+.DS_Store
+Thumbs.db

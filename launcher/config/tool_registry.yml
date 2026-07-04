@@ -1,0 +1,15 @@
+# Tool registry — add a new entry here to register a tool in the launcher.
+# No changes to Python source needed.
+
+tools:
+  - id: git_manager
+    name: Git Manager
+    description: Push, fetch, pull, commit, and sync across all workspace repos
+    port: 5011
+    color: "#a6e3a1"
+    group: workspace
+    src: git_manager/src/app.py
+
+groups:
+  - id: workspace
+    label: Workspace

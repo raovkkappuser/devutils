@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title }}</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #1e1e2e; color: #cdd6f4; height: 100vh; display: flex; flex-direction: column; }
+    header { background: #181825; padding: 12px 20px; border-bottom: 1px solid #313244; display: flex; align-items: center; gap: 12px; }
+    header h1 { font-size: 15px; font-weight: 600; color: #cba6f7; }
+    main { display: flex; flex: 1; overflow: hidden; }
+    .config-panel { width: 340px; min-width: 280px; background: #181825; border-right: 1px solid #313244; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+    .output-panel { flex: 1; display: flex; flex-direction: column; padding: 20px; overflow: hidden; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    label { font-size: 12px; color: #a6adc8; font-weight: 500; }
+    input[type=text], input[type=number], input[type=date], select {
+      background: #1e1e2e; border: 1px solid #45475a; border-radius: 6px;
+      color: #cdd6f4; padding: 7px 10px; font-size: 13px; width: 100%;
+    }
+    input:focus, select:focus { outline: none; border-color: #cba6f7; }
+    .run-btn {
+      background: #cba6f7; color: #1e1e2e; border: none; border-radius: 6px;
+      padding: 10px; font-size: 13px; font-weight: 700; cursor: pointer; width: 100%; margin-top: 8px;
+    }
+    .run-btn:hover { background: #d8b4fe; }
+    .run-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    #output {
+      flex: 1; background: #11111b; border: 1px solid #313244; border-radius: 8px;
+      padding: 14px; font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: 12px;
+      overflow-y: auto; white-space: pre-wrap; line-height: 1.6; color: #a6e3a1;
+    }
+    .output-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .output-title { font-size: 12px; color: #6c7086; font-weight: 500; }
+    .clear-btn { background: none; border: none; color: #6c7086; cursor: pointer; font-size: 11px; }
+    .clear-btn:hover { color: #cdd6f4; }
+    .separator { border: none; border-top: 1px solid #313244; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>{{ title }}</h1>
+  </header>
+  <main>
+    <div class="config-panel">
+      {% for field in fields %}
+        <div class="field" id="field_{{ field.name | replace('.','_') }}"
+             {% if field.show_if %}data-show-if="{{ field.show_if.field }}" data-show-val="{{ field.show_if.value }}"{% endif %}>
+          <label>{{ field.label }}</label>
+          {% set parts = field.name.split('.') %}
+          {% set val = config %}
+          {% for p in parts %}{% set val = val.get(p, '') if val is mapping else '' %}{% endfor %}
+
+          {% if field.type == 'bool' %}
+            <select name="{{ field.name }}">
+              <option value="true"  {% if val %}selected{% endif %}>Yes</option>
+              <option value="false" {% if not val %}selected{% endif %}>No</option>
+            </select>
+          {% elif field.type == 'select' %}
+            <select name="{{ field.name }}">
+              {% for opt in field.options %}
+                <option {% if val == opt %}selected{% endif %}>{{ opt }}</option>
+              {% endfor %}
+            </select>
+          {% elif field.type == 'int' %}
+            <input type="number" name="{{ field.name }}" value="{{ val }}">
+          {% elif field.type == 'date' %}
+            <input type="date" name="{{ field.name }}" value="{{ val }}">
+          {% else %}
+            <input type="text" name="{{ field.name }}" value="{{ val }}" placeholder="{{ field.get('placeholder','') }}">
+          {% endif %}
+        </div>
+      {% endfor %}
+      <hr class="separator">
+      <button class="run-btn" id="runBtn" onclick="runTool()">▶  Run</button>
+    </div>
+    <div class="output-panel">
+      <div class="output-header">
+        <span class="output-title">OUTPUT</span>
+        <button class="clear-btn" onclick="document.getElementById('output').textContent=''">Clear</button>
+      </div>
+      <pre id="output">Ready. Configure options and click Run.</pre>
+    </div>
+  </main>
+  <script>
+    function collectFields() {
+      const data = {};
+      document.querySelectorAll('[name]').forEach(el => { data[el.name] = el.value; });
+      return data;
+    }
+
+    async function runTool() {
+      const btn = document.getElementById('runBtn');
+      const out = document.getElementById('output');
+      btn.disabled = true; btn.textContent = '⏳  Running...';
+      out.textContent = '';
+      try {
+        const res = await fetch('/run', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(collectFields()) });
+        const reader = res.body.getReader(); const dec = new TextDecoder();
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          out.textContent += dec.decode(value);
+          out.scrollTop = out.scrollHeight;
+        }
+      } finally {
+        btn.disabled = false; btn.textContent = '▶  Run';
+      }
+    }
+
+    function applyVisibility() {
+      document.querySelectorAll('[data-show-if]').forEach(el => {
+        const target = document.querySelector(`[name="${el.dataset.showIf}"]`);
+        if (target) el.style.display = target.value === el.dataset.showVal ? '' : 'none';
+      });
+    }
+    document.addEventListener('change', applyVisibility);
+    applyVisibility();
+  </script>
+</body>
+</html>

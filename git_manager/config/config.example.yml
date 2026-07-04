@@ -1,0 +1,26 @@
+# Git Manager — configuration template
+# Copy to config.yml and fill in your values.
+# Run once per machine — paths are machine-specific.
+
+workspace:
+  # Absolute path to the root that contains all your project folders
+  base: D:/mycode/claude_working_folder
+
+repos:
+  - id: P001
+    name: jagruti
+    path: projects/P001_Jagriti/jagruti
+    remote: https://github.com/raovkkappuser/jagruti.git
+    default_branch: develop
+
+  - id: P002
+    name: prajnamayi
+    path: projects/P002_Prajnamayi/prajnamayi
+    remote: https://github.com/raovkkappuser/prajnamayi.git
+    default_branch: develop
+
+  - id: P003
+    name: devutils
+    path: projects/P003_DevUtils/devutils
+    remote: https://github.com/raovkkappuser/devutils.git
+    default_branch: main
